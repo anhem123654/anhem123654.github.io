@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nguyễn Văn Mẫn — Dev & MMO Expert</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050507;
+    --surface: #0d0d12;
+    --card: #111118;
+    --border: rgba(255,255,255,0.06);
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --glow: rgba(0,229,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* GRID BG */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* GLOWING ORB */
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(80px);
+    pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(0,229,255,0.06); top: -100px; right: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(124,58,237,0.07); bottom: 10%; left: -100px; }
+
+  /* MAIN LAYOUT */
+  .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 60px 24px 100px; }
+
+  /* NAV BAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(5,5,7,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-status {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .status-dot {
+    width: 7px; height: 7px; background: #22c55e; border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5)} 50%{box-shadow:0 0 0 6px rgba(34,197,94,0)} }
+
+  /* HERO */
+  .hero {
+    padding-top: 100px;
+    display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: start;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before { content: '//'; color: var(--accent2); }
+  .hero-name {
+    font-family: 'Syne', sans-serif; font-size: clamp(42px, 6vw, 68px);
+    font-weight: 800; line-height: 1.05; letter-spacing: -2px;
+    margin-bottom: 12px;
+  }
+  .hero-name .line2 { color: var(--accent); display: block; }
+  .hero-title {
+    font-size: 13px; font-weight: 400; color: var(--muted);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.08em;
+    margin-bottom: 24px;
+  }
+  .hero-desc { max-width: 500px; color: #a0a0b8; font-size: 15px; font-weight: 300; line-height: 1.8; margin-bottom: 36px; }
+  .hero-desc strong { color: var(--text); font-weight: 600; }
+
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: all 0.25s; letter-spacing: 0.02em;
+    cursor: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #050507;
+  }
+  .btn-primary:hover { background: #33ecff; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,229,255,0.3); }
+  .btn-ghost {
+    border: 1px solid var(--border); color: var(--text); background: transparent;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.05); transform: translateY(-2px); }
+
+  /* AVATAR */
+  .avatar-wrap {
+    position: relative; flex-shrink: 0;
+  }
+  .avatar {
+    width: 130px; height: 130px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800;
+    color: #fff; position: relative; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,229,255,0.15);
+  }
+  .avatar::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+  .badge {
+    position: absolute; bottom: -8px; right: -8px;
+    background: #22c55e; color: #fff; font-size: 10px; font-weight: 700;
+    padding: 4px 8px; border-radius: 20px; white-space: nowrap;
+    border: 2px solid var(--bg);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+  }
+
+  /* STATS */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin: 60px 0;
+  }
+  .stat {
+    background: var(--card); padding: 28px 24px; text-align: center;
+    transition: background 0.2s;
+  }
+  .stat:hover { background: #161620; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800;
+    color: var(--accent); line-height: 1; margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+  /* SECTION */
+  .section { margin: 60px 0; }
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent2);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700;
+    letter-spacing: -0.5px; margin-bottom: 28px;
+  }
+
+  /* SERVICES */
+  .services { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .service-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; position: relative; overflow: hidden;
+    transition: all 0.3s; cursor: none;
+  }
+  .service-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .service-card:hover { border-color: rgba(0,229,255,0.25); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon {
+    font-size: 28px; margin-bottom: 14px; display: block;
+    filter: drop-shadow(0 0 8px rgba(0,229,255,0.3));
+  }
+  .service-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .service-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .service-tag {
+    display: inline-block; margin-top: 12px;
+    background: rgba(0,229,255,0.08); color: var(--accent);
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px; font-family: 'DM Mono', monospace;
+    border: 1px solid rgba(0,229,255,0.15);
+  }
+
+  /* SKILLS TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    padding: 6px 14px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+  .tag-cyan { background: rgba(0,229,255,0.08); color: var(--accent); border: 1px solid rgba(0,229,255,0.15); }
+  .tag-purple { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+  .tag-amber { background: rgba(245,158,11,0.08); color: var(--accent3); border: 1px solid rgba(245,158,11,0.15); }
+  .tag-green { background: rgba(34,197,94,0.08); color: #4ade80; border: 1px solid rgba(34,197,94,0.15); }
+
+  /* WHY CHOOSE */
+  .why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .why-item {
+    display: flex; gap: 14px; padding: 18px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    transition: border-color 0.2s;
+  }
+  .why-item:hover { border-color: rgba(0,229,255,0.2); }
+  .why-icon { font-size: 22px; flex-shrink: 0; line-height: 1.4; }
+  .why-text strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .why-text span { font-size: 12px; color: var(--muted); }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .contact-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 20px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    text-decoration: none; color: var(--text);
+    transition: all 0.25s; cursor: none;
+  }
+  .contact-card:hover { border-color: var(--accent); background: rgba(0,229,255,0.04); transform: translateX(4px); }
+  .contact-card:hover .contact-arrow { transform: translateX(4px); color: var(--accent); }
+  .contact-icon { font-size: 22px; flex-shrink: 0; }
+  .contact-info { flex: 1; }
+  .contact-platform { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+  .contact-handle { font-size: 14px; font-weight: 600; color: var(--text); }
+  .contact-arrow { font-size: 16px; color: var(--muted); transition: all 0.2s; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 80px; padding-top: 28px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-copy { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .footer-copy span { color: var(--accent); }
+  .footer-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,229,255,0.08); color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.2); border-radius: 6px;
+    padding: 8px 16px; font-size: 12px; font-weight: 600;
+    text-decoration: none; transition: all 0.2s; cursor: none;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+  }
+  .footer-cta:hover { background: rgba(0,229,255,0.15); transform: translateY(-2px); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px; background: var(--border); margin: 50px 0;
+    position: relative; overflow: visible;
+  }
+  .divider::after {
+    content: ''; position: absolute; left: 0; top: -1px;
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    border-radius: 2px;
+  }
+
+  /* ANIMATIONS */
+  .fade-up { opacity: 0; transform: translateY(30px); animation: fadeUp 0.7s forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.2s; } .d3 { animation-delay: 0.35s; }
+  .d4 { animation-delay: 0.5s; } .d5 { animation-delay: 0.65s; }
+
+  /* TYPEWRITER */
+  .typewriter { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent); animation: type 3s steps(30,end) forwards, blink 0.8s step-end infinite; max-width: 0; }
+  @keyframes type { to { max-width: 100%; } }
+  @keyframes blink { 50% { border-color: transparent; } }
+
+  /* FLOATING LINE */
+  .scan-line {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan 4s ease-in-out infinite; z-index: 200; opacity: 0.4;
+  }
+  @keyframes scan { 0%,100%{top:-2px} 50%{top:100%} }
+
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; }
+    .avatar-wrap { display: none; }
+    .services { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    nav { padding: 14px 20px; }
+    .stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scan-line"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">M<span>.</span>DEV</div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    SẴN SÀNG NHẬN DỰ ÁN
+  </div>
+</nav>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow fade-up d1">Freelancer &amp; Dev</div>
+      <h1 class="hero-name fade-up d2">
+        Nguyễn<br>
+        <span class="line2">Văn Mẫn</span>
+      </h1>
+      <div class="hero-title fade-up d3">
+        <span class="typewriter">Web Dev · Tool MMO · Digital Services</span>
+      </div>
+      <p class="hero-desc fade-up d4">
+        Tôi biến <strong>ý tưởng của bạn</strong> thành sản phẩm thực tế — từ website chuyên nghiệp, tool tự động hóa MMO cho đến giải pháp kiếm tiền online. <strong>Nhanh. Uy tín. Hiệu quả.</strong>
+      </p>
+      <div class="cta-row fade-up d5">
+        <a href="https://zalo.me/0563392100" target="_blank" class="btn btn-primary">💬 Liên hệ ngay</a>
+        <a href="https://www.linkedin.com/in/nguyen-van-man" target="_blank" class="btn btn-ghost">Xem LinkedIn →</a>
+      </div>
+    </div>
+    <div class="avatar-wrap fade-up d2">
+      <div class="avatar">M</div>
+      <div class="badge">✦ Available</div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats fade-up d3">
+    <div class="stat">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Dự án hoàn thành</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Đúng deadline</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24h</div>
+      <div class="stat-label">Hỗ trợ sau dự án</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SERVICES -->
+  <section class="section">
+    <div class="section-label">Dịch vụ</div>
+    <div class="section-title">Tôi có thể làm gì cho bạn?</div>
+    <div class="services">
+      <div class="service-card">
+        <span class="service-icon">🌐</span>
+        <div class="service-name">Website chuyên nghiệp</div>
+        <div class="service-desc">Landing page, website bán hàng, blog, portfolio, dashboard. Thiết kế đẹp, tốc độ nhanh, chuẩn SEO.</div>
+        <span class="service-tag">Hot ★</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🤖</span>
+        <div class="service-name">Tool MMO & Automation</div>
+        <div class="service-desc">Bot auto, tool kiếm tiền online, phần mềm tự động hóa công việc. Tiết kiệm thời gian, tối đa lợi nhuận.</div>
+        <span class="service-tag">Best seller</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🛒</span>
+        <div class="service-name">Website thương mại điện tử</div>
+        <div class="service-desc">Shop online, hệ thống đặt hàng, tích hợp thanh toán, quản lý kho. Bán hàng 24/7 không nghỉ.</div>
+        <span class="service-tag">Popular</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">📊</span>
+        <div class="service-name">Dashboard & Admin Panel</div>
+        <div class="service-desc">Hệ thống quản lý nội bộ, báo cáo thống kê, CRM đơn giản. Kiểm soát toàn bộ hoạt động kinh doanh.</div>
+        <span class="service-tag">Enterprise</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🔗</span>
+        <div class="service-name">API & Tích hợp hệ thống</div>
+        <div class="service-desc">Kết nối các nền tảng, webhook, Zalo OA, chatbot, tự động hóa quy trình kinh doanh.</div>
+        <span class="service-tag">New</span>
+      </div>
+      <div class="service-card">
+        <span class="service-icon">🛡️</span>
+        <div class="service-name">Bảo trì & Tối ưu</div>
+        <div class="service-desc">Sửa lỗi website, tăng tốc độ tải trang, bảo mật, backup, cập nhật tính năng theo yêu cầu.</div>
+        <span class="service-tag">Support</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SKILLS -->
+  <section class="section">
+    <div class="section-label">Kỹ năng</div>
+    <div class="section-title">Tech Stack & Công cụ</div>
+    <div class="tags">
+      <span class="tag tag-cyan">HTML/CSS/JS</span>
+      <span class="tag tag-cyan">React / Next.js</span>
+      <span class="tag tag-cyan">Node.js</span>
+      <span class="tag tag-purple">Python</span>
+      <span class="tag tag-purple">Selenium</span>
+      <span class="tag tag-purple">Playwright</span>
+      <span class="tag tag-amber">WordPress</span>
+      <span class="tag tag-amber">WooCommerce</span>
+      <span class="tag tag-amber">Shopify</span>
+      <span class="tag tag-green">MySQL / MongoDB</span>
+      <span class="tag tag-green">Docker</span>
+      <span class="tag tag-green">Git / GitHub</span>
+      <span class="tag tag-cyan">REST API</span>
+      <span class="tag tag-purple">Zalo API</span>
+      <span class="tag tag-amber">Telegram Bot</span>
+      <span class="tag tag-green">VPS / Linux</span>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- WHY CHOOSE -->
+  <section class="section">
+    <div class="section-label">Tại sao chọn tôi?</div>
+    <div class="section-title">Cam kết của tôi với bạn</div>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-icon">⚡</div>
+        <div class="why-text">
+          <strong>Làm việc nhanh, hiệu quả</strong>
+          <span>Deadline là cam kết, không để bạn chờ đợi vô tận</span>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">💎</div>
+        <div class="why-text">
+          <strong>Chất lượng cao, giá hợp lý</strong>
+          <span>Không phải rẻ nhất, nhưng sẽ xứng đáng với từng đồng bạn bỏ ra</span>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">🔒</div>
+        <div class="why-text">
+          <strong>Bảo mật thông tin tuyệt đối</strong>
+          <span>Dữ liệu và ý tưởng của bạn luôn được bảo vệ</span>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">🎯</div>
+        <div class="why-text">
+          <strong>Hiểu đúng yêu cầu</strong>
+          <span>Trao đổi kỹ trước khi làm, sửa miễn phí đến khi bạn hài lòng</span>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">📞</div>
+        <div class="why-text">
+          <strong>Hỗ trợ sau bàn giao</strong>
+          <span>Không biến mất sau khi nhận tiền — luôn ở đây khi bạn cần</span>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">🚀</div>
+        <div class="why-text">
+          <strong>Tư vấn chiến lược miễn phí</strong>
+          <span>Chia sẻ giải pháp tốt nhất dựa trên kinh nghiệm thực tế</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section class="section">
+    <div class="section-label">Liên hệ</div>
+    <div class="section-title">Hãy nói chuyện với tôi 👋</div>
+    <div class="contact-grid">
+      <a href="https://zalo.me/0563392100" target="_blank" class="contact-card">
+        <div class="contact-icon">💬</div>
+        <div class="contact-info">
+          <div class="contact-platform">Zalo</div>
+          <div class="contact-handle">0563 392 100</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+      <a href="https://t.me/GREEY98" target="_blank" class="contact-card">
+        <div class="contact-icon">✈️</div>
+        <div class="contact-info">
+          <div class="contact-platform">Telegram</div>
+          <div class="contact-handle">@GREEY98</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+      <a href="https://www.linkedin.com/in/nguyen-van-man" target="_blank" class="contact-card">
+        <div class="contact-icon">💼</div>
+        <div class="contact-info">
+          <div class="contact-platform">LinkedIn</div>
+          <div class="contact-handle">nguyen-van-man</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+      <a href="https://github.com/anhem123654" target="_blank" class="contact-card">
+        <div class="contact-icon">🐙</div>
+        <div class="contact-info">
+          <div class="contact-platform">GitHub</div>
+          <div class="contact-handle">anhem123654</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-copy">© 2025 <span>Nguyễn Văn Mẫn</span> · Built with passion</div>
+    <a href="https://zalo.me/0563392100" target="_blank" class="footer-cta">
+      ⚡ Book ngay hôm nay
+    </a>
+  </footer>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.15;
+    ry += (my - ry) * 0.15;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .service-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '56px';
+      ring.style.height = '56px';
+      ring.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .why-item, .contact-card, .stat').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+
+  // Counter animation
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const text = el.innerText;
+    const hasPlus = text.includes('+');
+    const hasPct = text.includes('%');
+    const hasH = text.includes('h');
+    const num = parseInt(text);
+    let current = 0;
+    const interval = setInterval(() => {
+      current += Math.ceil(num / 30);
+      if (current >= num) { current = num; clearInterval(interval); }
+      el.innerText = current + (hasPlus ? '+' : hasPct ? '%' : hasH ? 'h' : '');
+    }, 40);
+  });
+</script>
+</body>
+</html>
